@@ -28,13 +28,14 @@ Earlier versions used a sleep hook that switched to Vfio and back to Integrated 
 
 - ASUS ROG Zephyrus G16 GU603ZV (Intel iGPU + RTX 4060 Laptop), Omarchy 4.0.6, kernel 7.2.8, supergfxctl 5.2.7, nvidia-open 615.78. All six transitions, each with one reboot, and suspend in Eco: see [docs/notes/2026-10-28-hardware-test.md](docs/notes/2026-10-28-hardware-test.md).
 - Same laptop, Omarchy 4.5.0, kernel 7.2.15, supergfxctl 5.2.7, nvidia-open 615.78 (2026-11-27): Standard to Ultimate, Ultimate to Eco and Eco to Standard, each with one password prompt and one reboot.
+- Same laptop, Omarchy 4.6.0, kernel 7.3.6, supergfxctl 5.2.7, nvidia-open 620.73.04 (2026-12-06): the window opens and shows the running mode, and the menu row replaces the stock rows. No mode switch has been run on 4.6 yet.
 
 Other ASUS models with a MUX should behave the same through `supergfxd`, but are untested. The plugin changes firmware GPU settings; read the recovery section before the first switch.
 
 ## Requirements
 
 - An ASUS laptop with a MUX switch, `supergfxd` running, and your user in `wheel`.
-- Omarchy 4.5 or newer (0.1.1 and earlier target 4.0.x).
+- Omarchy 4.5 or newer, tested up to 4.6.0 (0.1.1 and earlier target 4.0.x).
 
 ## Install
 
@@ -62,7 +63,7 @@ The checkout is writable by your user, so anything running as you can change it.
 
 The root step never changes the GPU mode. It sets `"hotplug_type": "Asus"` in `/etc/supergfxd.conf`, normalises a stale `mode` so that it matches the MUX, and removes the old GPU Mode sleep hook. In Eco it also removes Omarchy's `force-igpu` sleep hook, which conflicts with the firmware-disabled dGPU. If that normalisation fails, the helper and polkit action stay installed; fix the reported problem and run the root step again, or remove it with `--remove`.
 
-The menu row replaces the stock GPU rows. Since Omarchy 4.5 the stock row is split into "Switch to Hybrid GPU" (`trigger.hardware.hybrid-gpu-on`) and "Switch to Integrated GPU" (`trigger.hardware.hybrid-gpu-off`): the block turns the first into GPU Mode and hides the second, so the stock `omarchy-toggle-hybrid-gpu` is not reachable from the menu. The installer edits `~/.config/omarchy/extensions/omarchy-menu.jsonc` between `// >>> sviat.gpu-mode` and `// <<< sviat.gpu-mode` markers, and writes a timestamped `.bak` next to the file before each change. Entries of your own for those two ids placed later in that file override the block. After upgrading from an Omarchy 4.0 install, run `./install.sh` again to rewrite the block with the new ids.
+The menu row replaces the stock GPU rows. Since Omarchy 4.5 the stock row is split into `trigger.hardware.hybrid-gpu-on` and `trigger.hardware.hybrid-gpu-off` (in 4.6 labelled "Switch to dGPU" and "Switch to iGPU", running `omarchy-device-gpu-hybrid`; in 4.5 "Switch to Hybrid GPU" and "Switch to Integrated GPU", running `omarchy-toggle-hybrid-gpu`): the block turns the first into GPU Mode and hides the second, so the stock switcher, which knows neither `hotplug_type "Asus"` nor the Ultimate mode, is not reachable from the menu. The installer edits `~/.config/omarchy/extensions/omarchy-menu.jsonc` between `// >>> sviat.gpu-mode` and `// <<< sviat.gpu-mode` markers, and writes a timestamped `.bak` next to the file before each change. Entries of your own for those two ids placed later in that file override the block. After upgrading from an Omarchy 4.0 install, run `./install.sh` again to rewrite the block with the new ids.
 
 ## Changes made in the BIOS
 
